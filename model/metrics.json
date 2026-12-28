@@ -1,29 +1,29 @@
 {
   "seed": 7,
   "epochs": 6,
-  "temperature": 1.0,
+  "temperature": 0.98,
   "parameters": 27952,
   "mnist_test": {
     "n": 10000,
-    "accuracy": 0.9859,
+    "accuracy": 0.9861,
     "ece_uncalibrated": 0.0031,
-    "ece_calibrated": 0.0031,
-    "coverage_at_0.8": 0.9743,
-    "accuracy_at_0.8": 0.9944
+    "ece_calibrated": 0.0023,
+    "coverage_at_0.8": 0.9734,
+    "accuracy_at_0.8": 0.9943
   },
   "synthetic_operator_test": {
     "n": 6000,
-    "accuracy": 0.9995,
-    "ece_uncalibrated": 0.003,
-    "ece_calibrated": 0.003,
-    "coverage_at_0.8": 0.9983,
+    "accuracy": 0.9988,
+    "ece_uncalibrated": 0.0044,
+    "ece_calibrated": 0.0041,
+    "coverage_at_0.8": 0.9952,
     "accuracy_at_0.8": 1.0
   },
   "rotation_robustness": {
-    "-30": 0.8401,
-    "-15": 0.9673,
-    "0": 0.9859,
-    "15": 0.9588,
-    "30": 0.7669
+    "-30": 0.9279,
+    "-15": 0.9783,
+    "0": 0.9861,
+    "15": 0.9816,
+    "30": 0.9112
   }
 }

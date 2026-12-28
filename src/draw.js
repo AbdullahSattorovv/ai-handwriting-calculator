@@ -129,7 +129,23 @@
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', end);
 
-  reading.addEventListener('input', solve);
+  // A hand edit makes the confidence tags stale.
+  const edited = () => { symbols.replaceChildren(); solve(); };
+  reading.addEventListener('input', edited);
+  reading.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') document.querySelector('#save').click();
+  });
+  // Keypad edits the same expression, at the cursor.
+  document.querySelector('#keys').addEventListener('click', (e) => {
+    const key = e.target.closest('button');
+    if (!key) return;
+    const { selectionStart: start, selectionEnd: end } = reading;
+    if (key.dataset.insert) reading.setRangeText(key.dataset.insert, start, end, 'end');
+    else if (key.id === 'backspace') reading.setRangeText('', start === end ? Math.max(start - 1, 0) : start, end, 'end');
+    else if (key.id === 'clear') reading.value = '';
+    else return document.querySelector('#save').click();
+    edited();
+  });
   document.querySelector('#undo').addEventListener('click', () => { strokes.pop(); paint(); recognise(); });
   document.querySelector('#erase').addEventListener('click', () => { clearTimeout(timer); strokes = []; current = null; paint(); recognise(); });
 })();

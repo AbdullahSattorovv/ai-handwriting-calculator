@@ -23,13 +23,18 @@ def mnist(folder, prefix):
     return x.astype(np.float32), idx(folder / f"{prefix}-labels-idx1-ubyte.gz", 8).astype(int)
 
 
-def augment(x, rng):
-    """Random shift plus random thinning/thickening, to cope with other pens."""
+def augment(x, y, rng):
+    """Random tilt (digits only), shift and thinning/thickening."""
     out = x.copy()
+    bucket = rng.integers(0, 5, len(x))
+    for k, angle in enumerate((-15, 0, 0, 0, 15)):
+        m = (bucket == k) & (y < 10)  # tilting + far enough would turn it into x
+        if angle and m.any():
+            out[m] = rotate(x[m], angle)
     for dy in (-1, 0, 1):
         for dx in (-1, 0, 1):
             m = (rng.integers(0, 9, len(x)) == (dy + 1) * 3 + dx + 1)
-            out[m] = np.roll(x[m], (dy, dx), (1, 2))
+            out[m] = np.roll(out[m], (dy, dx), (1, 2))
     gamma = np.exp(rng.uniform(-0.5, 0.5, (len(x), 1, 1))).astype(np.float32)
     return out ** gamma
 
@@ -159,7 +164,7 @@ def main():
         perm = rng.permutation(len(x))
         for i in range(0, len(x), 128):
             j = perm[i : i + 128]
-            z, cache = forward(p, augment(x[j], rng))
+            z, cache = forward(p, augment(x[j], y[j], rng))
             g = backward(p, z, cache, y[j])
             step += 1
             for k in p:  # Adam

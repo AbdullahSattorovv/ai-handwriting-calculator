@@ -1,45 +1,65 @@
-// Recursive-descent evaluator with operator precedence. Never uses eval().
+// Recursive-descent evaluator for scientific expressions. Never uses eval().
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.Expression = factory();
 })(globalThis, function () {
-  function evaluate(text) {
-    const source = text.replace(/\s+/g, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
-    const tokens = source.match(/\d+(\.\d+)?|\.\d+|[-+*/()]|./g) || [];
-    let i = 0;
+  const FUNCTIONS = { sqrt: Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, ln: Math.log, log: Math.log10 };
+  const CONSTANTS = { pi: Math.PI, e: Math.E };
 
-    function factor() {
-      const token = tokens[i++];
-      if (token === '-') return -factor();
-      if (token === '(') {
-        const inner = sum();
-        if (tokens[i++] !== ')') throw new Error('Missing closing bracket');
-        return inner;
-      }
-      if (!/^\.?\d/.test(token || '')) throw new Error('Incomplete or invalid expression');
-      return Number(token);
+  // Precedence, low to high: + −, × ÷, unary minus, ^ (right-associative), %.
+  function evaluate(text) {
+    const source = text.replace(/\s+/g, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/π/g, 'pi').replace(/√/g, 'sqrt');
+    const tokens = source.match(/\d+(\.\d+)?|\.\d+|[a-z]+|./g) || [];
+    let i = 0;
+    const invalid = () => new Error('Incomplete or invalid expression');
+    const take = (token) => tokens[i] === token && ++i > 0;
+
+    function group() {
+      const value = sum();
+      if (!take(')')) throw new Error('Missing closing bracket');
+      return value;
+    }
+    function atom() {
+      const token = tokens[i++] || '';
+      if (token === '(') return group();
+      if (/^\.?\d/.test(token)) return Number(token);
+      if (Object.hasOwn(CONSTANTS, token)) return CONSTANTS[token];
+      if (Object.hasOwn(FUNCTIONS, token) && take('(')) return FUNCTIONS[token](group());
+      throw invalid();
+    }
+    function power() {
+      let base = atom();
+      while (take('%')) base /= 100;
+      return take('^') ? base ** unary() : base;
+    }
+    function unary() {
+      return take('-') ? -unary() : power();
     }
     function term() {
-      let value = factor();
-      while (tokens[i] === '*' || tokens[i] === '/') {
-        const op = tokens[i++];
-        const right = factor();
-        if (op === '/' && right === 0) throw new Error('Cannot divide by zero');
-        value = op === '*' ? value * right : value / right;
+      let value = unary();
+      for (;;) {
+        if (take('*')) value *= unary();
+        else if (take('/')) {
+          const divisor = unary();
+          if (divisor === 0) throw new Error('Cannot divide by zero');
+          value /= divisor;
+        } else return value;
       }
-      return value;
     }
     function sum() {
       let value = term();
-      while (tokens[i] === '+' || tokens[i] === '-') {
-        value = tokens[i++] === '+' ? value + term() : value - term();
+      for (;;) {
+        if (take('+')) value += term();
+        else if (take('-')) value -= term();
+        else return value;
       }
-      return value;
     }
+
     const value = sum();
-    if (i < tokens.length) throw new Error('Incomplete or invalid expression');
-    if (!Number.isFinite(value)) throw new Error('Number is too large');
-    return Number(value.toPrecision(12));
+    if (i < tokens.length) throw invalid();
+    if (!Number.isFinite(value)) throw new Error('Result is undefined or too large');
+    // Round away floating-point noise, including sin(pi).
+    return Math.abs(value) < 1e-12 ? 0 : Number(value.toPrecision(12));
   }
 
   return { evaluate };

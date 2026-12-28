@@ -59,6 +59,15 @@ test('reads drawn brackets', () => {
   assert.equal(predict(Vision.normalise(arc(1))).symbol, ')');
 });
 
+test('supports scientific operations with correct precedence', () => {
+  assert.equal(evaluate('2^3^2'), 512);
+  assert.equal(evaluate('-2^2'), -4);
+  assert.equal(evaluate('√(16)+50%'), 4.5);
+  assert.equal(evaluate('log(1000)+ln(e)'), 4);
+  assert.equal(evaluate('sin(π)'), 0);
+  for (const bad of ['sqrt(-1)', 'ln(0)', 'constructor', 'toString(1)']) assert.throws(() => evaluate(bad));
+});
+
 test('rejects invalid input and division by zero', () => {
   assert.throws(() => evaluate('1/0'), /zero/);
   for (const bad of ['', '2+', '*3', 'alert(1)', '2..5']) assert.throws(() => evaluate(bad));

@@ -6,8 +6,6 @@
     <meta name="description" content="Draw a sum and a small neural network reads and solves it, entirely in your browser." />
     <title>AI Handwriting Calculator | Abdullah Sattorov</title>
     <link rel="stylesheet" href="style.css" />
-    <script src="src/calculator.js" defer></script>
-    <script src="src/keypad.js" defer></script>
     <script src="src/vision.js" defer></script>
     <script src="src/model.js" defer></script>
     <script src="src/expression.js" defer></script>
@@ -25,7 +23,7 @@
           <button type="button" id="erase">Erase</button>
           <button type="button" id="save">Save result</button>
         </div>
-        <label for="reading">Reading (editable)</label>
+        <label for="reading">Expression (read from your drawing, or type it)</label>
         <input id="reading" autocomplete="off" spellcheck="false" />
         <ul id="symbols" aria-label="Recognised symbols and model confidence"></ul>
         <output id="answer" class="display" aria-live="polite"></output>
@@ -33,32 +31,41 @@
         <ul id="history" aria-label="Saved results"></ul>
         <p class="hint">Digits, + − × ÷, brackets and decimal points. Leave a gap between symbols. Your drawing never leaves this device.</p>
       </section>
-      <section class="card calculator" aria-labelledby="calculator-title">
-        <p class="eyebrow">CLASSIC</p>
-        <h2 id="calculator-title">Keypad</h2>
-        <output id="keypad-display" class="display" aria-live="polite" aria-atomic="true">0</output>
-        <div class="buttons" aria-label="Calculator controls">
-          <button type="button" class="utility" data-action="clear">AC</button>
-          <button type="button" class="utility" data-action="sign" aria-label="Toggle sign">±</button>
-          <button type="button" class="utility" data-action="percent">%</button>
-          <button type="button" class="operator" data-action="divide" aria-label="Divide">÷</button>
-          <button type="button" data-digit="7">7</button>
-          <button type="button" data-digit="8">8</button>
-          <button type="button" data-digit="9">9</button>
-          <button type="button" class="operator" data-action="multiply" aria-label="Multiply">×</button>
-          <button type="button" data-digit="4">4</button>
-          <button type="button" data-digit="5">5</button>
-          <button type="button" data-digit="6">6</button>
-          <button type="button" class="operator" data-action="subtract" aria-label="Subtract">−</button>
-          <button type="button" data-digit="1">1</button>
-          <button type="button" data-digit="2">2</button>
-          <button type="button" data-digit="3">3</button>
-          <button type="button" class="operator" data-action="add" aria-label="Add">+</button>
-          <button type="button" class="zero" data-digit="0">0</button>
-          <button type="button" data-action="decimal" aria-label="Decimal point">.</button>
-          <button type="button" class="operator" data-action="equals" aria-label="Equals">=</button>
+      <section class="card" aria-labelledby="keys-title">
+        <h2 id="keys-title">Scientific keypad</h2>
+        <div id="keys">
+          <button type="button" data-insert="sin(">sin</button>
+          <button type="button" data-insert="cos(">cos</button>
+          <button type="button" data-insert="tan(">tan</button>
+          <button type="button" data-insert="^">xʸ</button>
+          <button type="button" data-insert="ln(">ln</button>
+          <button type="button" data-insert="log(">log</button>
+          <button type="button" data-insert="√(">√</button>
+          <button type="button" data-insert="π">π</button>
+          <button type="button" data-insert="(">(</button>
+          <button type="button" data-insert=")">)</button>
+          <button type="button" data-insert="%">%</button>
+          <button type="button" data-insert="÷">÷</button>
+          <button type="button" data-insert="7">7</button>
+          <button type="button" data-insert="8">8</button>
+          <button type="button" data-insert="9">9</button>
+          <button type="button" data-insert="×">×</button>
+          <button type="button" data-insert="4">4</button>
+          <button type="button" data-insert="5">5</button>
+          <button type="button" data-insert="6">6</button>
+          <button type="button" data-insert="−">−</button>
+          <button type="button" data-insert="1">1</button>
+          <button type="button" data-insert="2">2</button>
+          <button type="button" data-insert="3">3</button>
+          <button type="button" data-insert="+">+</button>
+          <button type="button" data-insert="0">0</button>
+          <button type="button" data-insert=".">.</button>
+          <button type="button" data-insert="e">e</button>
+          <button type="button" id="equals">=</button>
+          <button type="button" id="backspace" aria-label="Backspace">⌫</button>
+          <button type="button" id="clear">AC</button>
         </div>
-        <p class="hint">Keyboard: numbers, + − * /, Enter, %, Escape. Works left to right.</p>
+        <p class="hint">Trigonometry uses radians. Press Enter to save a result.</p>
       </section>
     </main>
   </body>
