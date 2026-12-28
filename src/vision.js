@@ -32,6 +32,14 @@
     return groups.map((g) => g.strokes);
   }
 
+  // A tiny mark in the lower half of the line is a decimal point.
+  function isDecimalPoint(group, strokes) {
+    const g = bounds(group);
+    const line = bounds(strokes);
+    const height = line.y1 - line.y0;
+    return Math.max(g.x1 - g.x0, g.y1 - g.y0) < 0.18 * height && (g.y0 + g.y1) / 2 > line.y0 + height / 2;
+  }
+
   // Strokes -> 28×28 image, 20×20 glyph box, centred by mass (as in MNIST).
   function normalise(strokes) {
     const { x0, x1, y0, y1 } = bounds(strokes);
@@ -80,5 +88,5 @@
     return out;
   }
 
-  return { segment, normalise };
+  return { segment, normalise, isDecimalPoint };
 });

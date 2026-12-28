@@ -82,3 +82,9 @@ label { display: block; margin-bottom: 6px; color: #9ab0c3; font-size: 13px; }
 #symbols li { border: 1px solid #2e867f; border-radius: 8px; padding: 3px 8px; }
 #symbols li.unsure { border-color: #e0a34a; color: #f3c57e; }
 #answer { white-space: normal; font-size: 30px; min-height: 72px; }
+summary { cursor: pointer; color: #9ab0c3; font-size: 13px; }
+#inspector { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+#inspector figure { margin: 0; font-size: 12px; white-space: pre-line; }
+#inspector canvas { width: 70px; height: 70px; image-rendering: pixelated; border: 1px solid #294154; }
+#history { padding: 0; list-style: none; color: #c6d6e3; }
+.tools { flex-wrap: wrap; }

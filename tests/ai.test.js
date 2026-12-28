@@ -37,6 +37,28 @@ test('respects operator precedence and unary minus', () => {
   assert.equal(evaluate('0.1+0.2'), 0.3);
 });
 
+test('evaluates brackets and leading decimals', () => {
+  assert.equal(evaluate('(2+3)×4'), 20);
+  assert.equal(evaluate('-(1.5+.5)'), -2);
+  assert.throws(() => evaluate('(2+3'), /bracket/);
+});
+
+test('tells a decimal point from a symbol', () => {
+  const one = [[0, 0], [0, 100]];
+  const dot = [[30, 98], [31, 99]];
+  assert.ok(Vision.isDecimalPoint([dot], [one, dot]));
+  assert.ok(!Vision.isDecimalPoint([one], [one, dot]));
+});
+
+test('reads drawn brackets', () => {
+  const arc = (side) => [Array.from({ length: 12 }, (_, i) => {
+    const t = -1.05 + (i * 2.1) / 11;
+    return [side * 40 * Math.cos(t), 70 * Math.sin(t)];
+  })];
+  assert.equal(predict(Vision.normalise(arc(-1))).symbol, '(');
+  assert.equal(predict(Vision.normalise(arc(1))).symbol, ')');
+});
+
 test('rejects invalid input and division by zero', () => {
   assert.throws(() => evaluate('1/0'), /zero/);
   for (const bad of ['', '2+', '*3', 'alert(1)', '2..5']) assert.throws(() => evaluate(bad));

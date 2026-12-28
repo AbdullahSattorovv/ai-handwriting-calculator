@@ -5,7 +5,7 @@
 import numpy as np
 
 STROKE = 2.5  # pen diameter in pixels once a glyph fits the 20x20 box (close to MNIST)
-CLASSES = [*"0123456789", "+", "-", "*", "/"]
+CLASSES = [*"0123456789", "+", "-", "*", "/", "(", ")"]
 
 
 def normalise(strokes):
@@ -54,6 +54,12 @@ def operator_strokes(symbol, rng):
         strokes = [line((-1, j()), (1, j()))]
     elif symbol == "*":
         strokes = [line((-1, -1 + j()), (1, 1 + j())), line((1, -1 + j()), (-1, 1 + j()))]
+    elif symbol in "()":
+        t = np.linspace(-1, 1, 12) * rng.uniform(0.8, 1.3)
+        side = -1 if symbol == "(" else 1
+        x = side * (np.cos(t) - np.cos(t).mean()) * rng.uniform(0.5, 1.0)
+        arc = np.stack([x, np.sin(t) / np.sin(t).max()], 1)
+        strokes = [arc + rng.normal(0, 0.012, arc.shape)]
     elif rng.random() < 0.5:  # "/" drawn as a slash
         strokes = [line((-rng.uniform(0.35, 0.8), 1), (rng.uniform(0.35, 0.8), -1))]
     else:  # obelus: bar with a dot above and below
@@ -71,5 +77,5 @@ def operator_strokes(symbol, rng):
 def operators(per_class, seed):
     rng = np.random.default_rng(seed)
     x = [normalise(operator_strokes(s, rng)) for s in CLASSES[10:] for _ in range(per_class)]
-    y = np.repeat(np.arange(10, 14), per_class)
+    y = np.repeat(np.arange(10, len(CLASSES)), per_class)
     return np.array(x, np.float32), y

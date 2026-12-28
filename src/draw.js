@@ -12,11 +12,13 @@
   let current = null;
   let timer;
   let predict;
+  let classes;
 
   fetch('model/weights.json')
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
     .then((model) => {
       predict = SymbolModel.load(model);
+      classes = model.classes;
       status.textContent = 'Model ready. Write a sum on one line.';
       recognise();
     })
@@ -47,11 +49,16 @@
 
   function recognise() {
     if (!predict) return;
-    const results = Vision.segment(strokes).map((group) => predict(Vision.normalise(group)));
+    const results = Vision.segment(strokes).map((group) => {
+      if (Vision.isDecimalPoint(group, strokes)) return { symbol: '.', confidence: 1, rule: true };
+      const image = Vision.normalise(group);
+      return { ...predict(image), image };
+    });
+    inspect(results);
     reading.value = results.map((r) => pretty[r.symbol] || r.symbol).join('');
     symbols.replaceChildren(...results.map((r) => {
       const item = document.createElement('li');
-      item.textContent = `${pretty[r.symbol] || r.symbol}  ${Math.floor(r.confidence * 100)}%`;
+      item.textContent = `${pretty[r.symbol] || r.symbol}  ${r.rule ? 'rule' : `${Math.floor(r.confidence * 100)}%`}`;
       item.classList.toggle('unsure', r.confidence < THRESHOLD);
       return item;
     }));
@@ -60,6 +67,41 @@
       answer.textContent = 'Not sure. Correct the reading or redraw.';
     } else solve();
   }
+
+  // Show each 28×28 network input with its three most likely classes.
+  function inspect(results) {
+    document.querySelector('#inspector').replaceChildren(...results.filter((r) => r.image).map((r) => {
+      const figure = document.createElement('figure');
+      const view = document.createElement('canvas');
+      view.width = view.height = 28;
+      const pixels = view.getContext('2d').createImageData(28, 28);
+      r.image.forEach((v, i) => pixels.data.set([v * 255, v * 255, v * 255, 255], i * 4));
+      view.getContext('2d').putImageData(pixels, 0, 0);
+      const caption = document.createElement('figcaption');
+      caption.textContent = r.probabilities
+        .map((p, i) => [p, classes[i]])
+        .sort((a, b) => b[0] - a[0])
+        .slice(0, 3)
+        .map(([p, c]) => `${pretty[c] || c} ${(p * 100).toFixed(1)}%`)
+        .join('\n');
+      figure.append(view, caption);
+      return figure;
+    }));
+  }
+
+  const list = document.querySelector('#history');
+  let history = [];
+  try { history = JSON.parse(localStorage.getItem('history')) || []; } catch { /* storage unavailable */ }
+  function showHistory() {
+    list.replaceChildren(...history.map((line) => Object.assign(document.createElement('li'), { textContent: line })));
+  }
+  document.querySelector('#save').addEventListener('click', () => {
+    if (!answer.textContent.startsWith('=')) return;
+    history = [`${reading.value} ${answer.textContent}`, ...history].slice(0, 5);
+    try { localStorage.setItem('history', JSON.stringify(history)); } catch { /* keep in memory */ }
+    showHistory();
+  });
+  showHistory();
 
   const position = (e) => {
     const box = canvas.getBoundingClientRect();

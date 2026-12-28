@@ -119,6 +119,19 @@ def ece(prob, y, bins=15):
                      for k in range(bins) if (which == k).any()))
 
 
+def rotate(x, degrees):
+    """Bilinear rotation about the image centre, for the robustness test."""
+    r = np.radians(degrees)
+    yy, xx = np.mgrid[0:28, 0:28] - 13.5
+    sx = np.clip(np.cos(r) * xx + np.sin(r) * yy + 13.5, 0, 26.999)
+    sy = np.clip(-np.sin(r) * xx + np.cos(r) * yy + 13.5, 0, 26.999)
+    i, j = sy.astype(int), sx.astype(int)
+    fy, fx = sy - i, sx - j
+    out = (x[:, i, j] * (1 - fy) * (1 - fx) + x[:, i, j + 1] * (1 - fy) * fx
+           + x[:, i + 1, j] * fy * (1 - fx) + x[:, i + 1, j + 1] * fy * fx)
+    return out.astype(np.float32)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", type=pathlib.Path, required=True)
@@ -175,6 +188,10 @@ def main():
             "coverage_at_0.8": round(float(kept.mean()), 4),
             "accuracy_at_0.8": round(float((after.argmax(1) == ey)[kept].mean()), 4),
         }
+
+    metrics["rotation_robustness"] = {
+        str(angle): round(float((logits(p, rotate(xt, angle)).argmax(1) == yt).mean()), 4)
+        for angle in (-30, -15, 0, 15, 30)}
 
     weights = {k: {"shape": v.shape, "data": base64.b64encode(v.astype("<f4").tobytes()).decode()}
                for k, v in p.items()}

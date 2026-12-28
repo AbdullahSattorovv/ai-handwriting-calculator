@@ -5,13 +5,18 @@
 })(globalThis, function () {
   function evaluate(text) {
     const source = text.replace(/\s+/g, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
-    const tokens = source.match(/\d+(\.\d+)?|[-+*/]|./g) || [];
+    const tokens = source.match(/\d+(\.\d+)?|\.\d+|[-+*/()]|./g) || [];
     let i = 0;
 
     function factor() {
       const token = tokens[i++];
       if (token === '-') return -factor();
-      if (!/^\d/.test(token || '')) throw new Error('Incomplete or invalid expression');
+      if (token === '(') {
+        const inner = sum();
+        if (tokens[i++] !== ')') throw new Error('Missing closing bracket');
+        return inner;
+      }
+      if (!/^\.?\d/.test(token || '')) throw new Error('Incomplete or invalid expression');
       return Number(token);
     }
     function term() {
@@ -24,10 +29,14 @@
       }
       return value;
     }
-    let value = term();
-    while (tokens[i] === '+' || tokens[i] === '-') {
-      value = tokens[i++] === '+' ? value + term() : value - term();
+    function sum() {
+      let value = term();
+      while (tokens[i] === '+' || tokens[i] === '-') {
+        value = tokens[i++] === '+' ? value + term() : value - term();
+      }
+      return value;
     }
+    const value = sum();
     if (i < tokens.length) throw new Error('Incomplete or invalid expression');
     if (!Number.isFinite(value)) throw new Error('Number is too large');
     return Number(value.toPrecision(12));

@@ -23,12 +23,15 @@
         <div class="tools">
           <button type="button" id="undo">Undo</button>
           <button type="button" id="erase">Erase</button>
+          <button type="button" id="save">Save result</button>
         </div>
         <label for="reading">Reading (editable)</label>
         <input id="reading" autocomplete="off" spellcheck="false" />
         <ul id="symbols" aria-label="Recognised symbols and model confidence"></ul>
         <output id="answer" class="display" aria-live="polite"></output>
-        <p class="hint">Digits and + − × ÷. Leave a gap between symbols. Your drawing never leaves this device.</p>
+        <details><summary>What the model sees</summary><div id="inspector"></div></details>
+        <ul id="history" aria-label="Saved results"></ul>
+        <p class="hint">Digits, + − × ÷, brackets and decimal points. Leave a gap between symbols. Your drawing never leaves this device.</p>
       </section>
       <section class="card calculator" aria-labelledby="calculator-title">
         <p class="eyebrow">CLASSIC</p>

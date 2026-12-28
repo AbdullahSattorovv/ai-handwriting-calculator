@@ -6,9 +6,10 @@ Draw a sum and a small convolutional network reads it and solves it, entirely in
 
 ## Highlights
 
-- CNN (27,822 parameters) with forward and backward passes written in NumPy, no deep-learning framework
+- CNN (27,952 parameters) with forward and backward passes written in NumPy, no deep-learning framework
 - Inference reimplemented in plain JavaScript, with a parity test against Python
 - Confidence threshold: the app declines to answer when a symbol is uncertain, and the reading is editable
+- Brackets, decimal points, saved history and a view of each network input
 - Operator precedence through a small parser (no `eval`)
 - No runtime dependencies and no server-side processing
 
@@ -20,10 +21,18 @@ strokes → group by horizontal overlap → 28×28 normalisation → CNN → sof
 
 | Test set | Samples | Accuracy | ECE (calibrated) | Coverage at 0.8 | Accuracy when answering |
 |---|---|---|---|---|---|
-| MNIST test digits | 10,000 | 98.61% | 0.0034 | 96.92% | 99.45% |
-| Synthetic operators | 4,000 | 99.95% | 0.0055 | 99.75% | 100.00% |
+| MNIST test digits | 10,000 | 98.59% | 0.0031 | 97.43% | 99.44% |
+| Synthetic operators | 6,000 | 99.95% | 0.0030 | 99.83% | 100.00% |
 
 The operator figures come from generated strokes drawn by the same generator family as the training data, so they overstate accuracy on real handwriting. Whole-expression accuracy with real users has not been measured. See [MODEL_CARD.md](MODEL_CARD.md).
+
+## Rotation robustness (MNIST test)
+
+| Rotation | -30° | -15° | 0° | 15° | 30° |
+|---|---|---|---|---|---|
+| Accuracy | 84.0% | 96.7% | 98.6% | 95.9% | 76.7% |
+
+Training has no rotation augmentation for digits, so tilted writing is a known weakness.
 
 ## Run
 
