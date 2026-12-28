@@ -9,7 +9,9 @@ A scientific calculator that also reads handwriting: a small convolutional netwo
 - CNN (27,952 parameters) with forward and backward passes written in NumPy, no deep-learning framework
 - Inference reimplemented in plain JavaScript, with a parity test against Python
 - Confidence threshold: the app declines to answer when a symbol is uncertain, and the reading is editable
-- Scientific functions, powers, constants, history and a view of each network input
+- Human-in-the-loop correction: the top-3 classes per symbol, each one click from the expression
+- Explainability: occlusion-sensitivity heatmap over the 28×28 network input ([src/explain.js](src/explain.js))
+- Scientific functions, powers, constants, history, light and dark themes
 - Operator precedence through a small parser (no `eval`)
 - No runtime dependencies and no server-side processing
 
