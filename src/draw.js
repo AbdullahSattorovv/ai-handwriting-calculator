@@ -19,7 +19,6 @@
     .then((model) => {
       predict = SymbolModel.load(model);
       classes = model.classes;
-      status.textContent = 'Model ready. Write a sum on one line.';
       recognise();
     })
     .catch(() => {
@@ -49,44 +48,76 @@
 
   function recognise() {
     if (!predict) return;
+    const started = performance.now();
     const results = Vision.segment(strokes).map((group) => {
       if (Vision.isDecimalPoint(group, strokes)) return { symbol: '.', confidence: 1, rule: true };
       const image = Vision.normalise(group);
       return { ...predict(image), image };
     });
-    inspect(results);
-    reading.value = results.map((r) => pretty[r.symbol] || r.symbol).join('');
-    symbols.replaceChildren(...results.map((r) => {
-      const item = document.createElement('li');
-      item.textContent = `${pretty[r.symbol] || r.symbol}  ${r.rule ? 'rule' : `${Math.floor(r.confidence * 100)}%`}`;
-      item.classList.toggle('unsure', r.confidence < THRESHOLD);
-      return item;
-    }));
+    const elapsed = performance.now() - started;
+    status.textContent = results.length
+      ? `${results.length} symbol${results.length > 1 ? 's' : ''} read on this device in ${elapsed.toFixed(0)} ms`
+      : 'Model ready. Write a sum on one line.';
+    render(results);
+  }
+
+  const name = (symbol) => pretty[symbol] || symbol;
+
+  // Rebuild the reading and the per-symbol analysis; also used after a correction.
+  function render(results) {
+    reading.value = results.map((r) => name(r.symbol)).join('');
+    symbols.replaceChildren(...results.map((r) => card(r, results)));
     // Abstain rather than give a confident-looking answer from an uncertain reading.
     if (results.some((r) => r.confidence < THRESHOLD)) {
-      answer.textContent = 'Not sure. Correct the reading or redraw.';
+      answer.textContent = 'Not sure. Pick the right symbol below, or redraw.';
     } else solve();
   }
 
-  // Show each 28×28 network input with its three most likely classes.
-  function inspect(results) {
-    document.querySelector('#inspector').replaceChildren(...results.filter((r) => r.image).map((r) => {
-      const figure = document.createElement('figure');
-      const view = document.createElement('canvas');
-      view.width = view.height = 28;
-      const pixels = view.getContext('2d').createImageData(28, 28);
-      r.image.forEach((v, i) => pixels.data.set([v * 255, v * 255, v * 255, 255], i * 4));
-      view.getContext('2d').putImageData(pixels, 0, 0);
-      const caption = document.createElement('figcaption');
-      caption.textContent = r.probabilities
-        .map((p, i) => [p, classes[i]])
-        .sort((a, b) => b[0] - a[0])
-        .slice(0, 3)
-        .map(([p, c]) => `${pretty[c] || c} ${(p * 100).toFixed(1)}%`)
-        .join('\n');
-      figure.append(view, caption);
-      return figure;
-    }));
+  const element = (tag, props) => Object.assign(document.createElement(tag), props);
+
+  function paintInput(view, image, heat) {
+    const context = view.getContext('2d');
+    const pixels = context.createImageData(28, 28);
+    const peak = heat ? Math.max(...heat) : 0;
+    image.forEach((v, i) => {
+      const h = peak ? heat[i] / peak : 0;
+      const g = v * 255;
+      pixels.data.set([g + (255 - g) * h, g * (1 - 0.5 * h), g * (1 - h), 255], i * 4);
+    });
+    context.putImageData(pixels, 0, 0);
+  }
+
+  function card(r, results) {
+    const item = element('li', { className: r.confidence < THRESHOLD ? 'unsure' : '' });
+    const source = r.rule ? 'rule' : r.corrected ? 'your pick' : `${Math.floor(r.confidence * 100)}%`;
+    item.append(element('strong', { textContent: name(r.symbol) }), element('span', { textContent: source }));
+    if (!r.image) return item;
+
+    const view = element('canvas', { width: 28, height: 28 });
+    view.setAttribute('aria-label', 'Network input');
+    paintInput(view, r.image);
+    const choices = element('div', { className: 'choices' });
+    r.probabilities
+      .map((p, i) => [p, classes[i]])
+      .sort((a, b) => b[0] - a[0])
+      .slice(0, 3)
+      .forEach(([p, c]) => {
+        const choice = element('button', { type: 'button', textContent: `${name(c)}  ${(p * 100).toFixed(1)}%` });
+        choice.style.setProperty('--p', `${p * 100}%`);
+        choice.setAttribute('aria-pressed', String(c === r.symbol));
+        choice.addEventListener('click', () => {
+          Object.assign(r, { symbol: c, confidence: 1, corrected: true });
+          render(results);
+        });
+        choices.append(choice);
+      });
+    const why = element('button', { type: 'button', className: 'why', textContent: 'Why?' });
+    why.addEventListener('click', () => {
+      paintInput(view, r.image, Explain.occlusion(predict, r.image, classes.indexOf(r.symbol)));
+      why.textContent = 'Red = key';
+    });
+    item.append(view, choices, why);
+    return item;
   }
 
   const list = document.querySelector('#history');
@@ -146,6 +177,13 @@
     else return document.querySelector('#save').click();
     edited();
   });
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && e.target !== reading) {
+      e.preventDefault();
+      document.querySelector('#undo').click();
+    }
+  });
+  matchMedia('(prefers-color-scheme: light)').addEventListener('change', paint);
   document.querySelector('#undo').addEventListener('click', () => { strokes.pop(); paint(); recognise(); });
   document.querySelector('#erase').addEventListener('click', () => { clearTimeout(timer); strokes = []; current = null; paint(); recognise(); });
 })();

@@ -8,13 +8,14 @@
     <link rel="stylesheet" href="style.css" />
     <script src="src/vision.js" defer></script>
     <script src="src/model.js" defer></script>
+    <script src="src/explain.js" defer></script>
     <script src="src/expression.js" defer></script>
     <script src="src/draw.js" defer></script>
   </head>
   <body>
     <main class="page">
       <section class="card" aria-labelledby="draw-title">
-        <p class="eyebrow">ON-DEVICE AI · <a href="math.html">MATH LAB →</a></p>
+        <p class="eyebrow">ON-DEVICE CNN · <a href="math.html">MATH LAB</a> · <a href="https://github.com/AbdullahSattorovv/ai-handwriting-calculator/blob/main/MODEL_CARD.md">MODEL CARD</a></p>
         <h1 id="draw-title">Handwriting Calculator</h1>
         <p id="status" class="hint" role="status">Loading model…</p>
         <canvas id="pad" width="640" height="240" aria-label="Drawing pad. Keyboard users can type in the Reading field or use the keypad."></canvas>
@@ -25,9 +26,8 @@
         </div>
         <label for="reading">Expression (read from your drawing, or type it)</label>
         <input id="reading" autocomplete="off" spellcheck="false" />
-        <ul id="symbols" aria-label="Recognised symbols and model confidence"></ul>
         <output id="answer" class="display" aria-live="polite"></output>
-        <details><summary>What the model sees</summary><div id="inspector"></div></details>
+        <ul id="symbols" aria-label="Per-symbol analysis"></ul>
         <ul id="history" aria-label="Saved results"></ul>
         <p class="hint">Digits, + − × ÷, brackets and decimal points. Leave a gap between symbols. Your drawing never leaves this device.</p>
       </section>
