@@ -7,7 +7,8 @@
   const CONSTANTS = { pi: Math.PI, e: Math.E };
 
   // Precedence, low to high: + −, × ÷, unary minus, ^ (right-associative), %.
-  function evaluate(text) {
+  // variables: extra names such as { x: 2 }. exact: skip display rounding.
+  function evaluate(text, variables = {}, exact = false) {
     const source = text.replace(/\s+/g, '').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/π/g, 'pi').replace(/√/g, 'sqrt');
     const tokens = source.match(/\d+(\.\d+)?|\.\d+|[a-z]+|./g) || [];
     let i = 0;
@@ -23,6 +24,7 @@
       const token = tokens[i++] || '';
       if (token === '(') return group();
       if (/^\.?\d/.test(token)) return Number(token);
+      if (Object.hasOwn(variables, token)) return variables[token];
       if (Object.hasOwn(CONSTANTS, token)) return CONSTANTS[token];
       if (Object.hasOwn(FUNCTIONS, token) && take('(')) return FUNCTIONS[token](group());
       throw invalid();
@@ -58,6 +60,7 @@
     const value = sum();
     if (i < tokens.length) throw invalid();
     if (!Number.isFinite(value)) throw new Error('Result is undefined or too large');
+    if (exact) return value;
     // Round away floating-point noise, including sin(pi).
     return Math.abs(value) < 1e-12 ? 0 : Number(value.toPrecision(12));
   }

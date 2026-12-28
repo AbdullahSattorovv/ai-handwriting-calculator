@@ -13,6 +13,10 @@ A scientific calculator that also reads handwriting: a small convolutional netwo
 - Operator precedence through a small parser (no `eval`)
 - No runtime dependencies and no server-side processing
 
+## Math Lab
+
+Descriptive statistics, normal, binomial and Poisson distributions, numerical derivatives and integrals, and linear systems, each with formula notes. See [the page](https://abdullahsattorovv.github.io/ai-handwriting-calculator/math.html). Numerical results are approximations.
+
 ## How it works
 
 strokes → group by horizontal overlap → 28×28 normalisation → CNN → softmax with temperature → parser
