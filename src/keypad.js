@@ -1,5 +1,6 @@
+(() => {
 const calculator = new Calculator();
-const display = document.querySelector('.display');
+const display = document.querySelector('#keypad-display');
 const controls = document.querySelector('.buttons');
 
 function render() {
@@ -33,6 +34,9 @@ controls.addEventListener('click', (event) => {
 });
 
 document.addEventListener('keydown', (event) => {
+  // Leave typing in fields and browser shortcuts alone.
+  if (event.target.closest('input') || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.key === 'Enter' && event.target.closest('button')) return;
   const keyActions = {
     Enter: 'equals',
     '=': 'equals',
@@ -57,3 +61,4 @@ document.addEventListener('keydown', (event) => {
 });
 
 render();
+})();

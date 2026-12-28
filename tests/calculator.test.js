@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const Calculator = require('../calculator.js');
+const Calculator = require('../src/calculator.js');
 
 test('calculates decimal addition and chained operations left to right', () => {
   const calculator = new Calculator();

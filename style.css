@@ -10,14 +10,17 @@
 body { min-width: 320px; min-height: 100vh; margin: 0; }
 
 .page {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   min-height: 100vh;
-  place-items: center;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 24px;
   padding: 24px;
   background: radial-gradient(ellipse at 50% 20%, #193348, #0b1120 65%);
 }
 
-.calculator {
+.card {
   width: min(100%, 360px);
   padding: 28px;
   border: 1px solid #294154;
@@ -28,7 +31,7 @@ body { min-width: 320px; min-height: 100vh; margin: 0; }
 
 .eyebrow, .hint { color: #9ab0c3; font-size: 12px; letter-spacing: .12em; }
 .eyebrow { margin: 0 0 8px; }
-h1 { margin: 0; font-size: 24px; font-weight: 600; }
+h1, h2 { margin: 0; font-size: 24px; font-weight: 600; }
 
 .display {
   display: block;
@@ -66,3 +69,16 @@ h1 { margin: 0; font-size: 24px; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+.card:first-child { width: min(100%, 560px); }
+#pad { display: block; width: 100%; aspect-ratio: 8 / 3; border: 1px dashed #3a586f; border-radius: 16px; background: #0b1421; color: #edf3fb; touch-action: none; cursor: crosshair; }
+.tools { display: flex; gap: 10px; margin: 10px 0 18px; }
+.tools button, #reading { border: 1px solid #293d50; border-radius: 10px; background: #192638; color: #edf3fb; font: inherit; padding: 9px 14px; }
+.tools button { cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid #55d8bc; outline-offset: 2px; }
+label { display: block; margin-bottom: 6px; color: #9ab0c3; font-size: 13px; }
+#reading { width: 100%; font-size: 22px; }
+#symbols { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; white-space: pre; font-size: 13px; }
+#symbols li { border: 1px solid #2e867f; border-radius: 8px; padding: 3px 8px; }
+#symbols li.unsure { border-color: #e0a34a; color: #f3c57e; }
+#answer { white-space: normal; font-size: 30px; min-height: 72px; }

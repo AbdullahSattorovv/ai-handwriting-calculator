@@ -3,18 +3,37 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="A small, keyboard-accessible calculator built with vanilla JavaScript." />
-    <title>Calculator | Abdullah Sattorov</title>
+    <meta name="description" content="Draw a sum and a small neural network reads and solves it, entirely in your browser." />
+    <title>AI Handwriting Calculator | Abdullah Sattorov</title>
     <link rel="stylesheet" href="style.css" />
-    <script src="calculator.js" defer></script>
-    <script src="index.js" defer></script>
+    <script src="src/calculator.js" defer></script>
+    <script src="src/keypad.js" defer></script>
+    <script src="src/vision.js" defer></script>
+    <script src="src/model.js" defer></script>
+    <script src="src/expression.js" defer></script>
+    <script src="src/draw.js" defer></script>
   </head>
   <body>
     <main class="page">
-      <section class="calculator" aria-labelledby="calculator-title">
-        <p class="eyebrow">VANILLA JAVASCRIPT</p>
-        <h1 id="calculator-title">Calculator</h1>
-        <output class="display" aria-live="polite" aria-atomic="true">0</output>
+      <section class="card" aria-labelledby="draw-title">
+        <p class="eyebrow">ON-DEVICE AI</p>
+        <h1 id="draw-title">Handwriting Calculator</h1>
+        <p id="status" class="hint" role="status">Loading model…</p>
+        <canvas id="pad" width="640" height="240" aria-label="Drawing pad. Keyboard users can type in the Reading field or use the keypad."></canvas>
+        <div class="tools">
+          <button type="button" id="undo">Undo</button>
+          <button type="button" id="erase">Erase</button>
+        </div>
+        <label for="reading">Reading (editable)</label>
+        <input id="reading" autocomplete="off" spellcheck="false" />
+        <ul id="symbols" aria-label="Recognised symbols and model confidence"></ul>
+        <output id="answer" class="display" aria-live="polite"></output>
+        <p class="hint">Digits and + − × ÷. Leave a gap between symbols. Your drawing never leaves this device.</p>
+      </section>
+      <section class="card calculator" aria-labelledby="calculator-title">
+        <p class="eyebrow">CLASSIC</p>
+        <h2 id="calculator-title">Keypad</h2>
+        <output id="keypad-display" class="display" aria-live="polite" aria-atomic="true">0</output>
         <div class="buttons" aria-label="Calculator controls">
           <button type="button" class="utility" data-action="clear">AC</button>
           <button type="button" class="utility" data-action="sign" aria-label="Toggle sign">±</button>
@@ -36,7 +55,7 @@
           <button type="button" data-action="decimal" aria-label="Decimal point">.</button>
           <button type="button" class="operator" data-action="equals" aria-label="Equals">=</button>
         </div>
-        <p class="hint">Keyboard: numbers, + − × ÷, Enter, %, and Escape</p>
+        <p class="hint">Keyboard: numbers, + − * /, Enter, %, Escape. Works left to right.</p>
       </section>
     </main>
   </body>

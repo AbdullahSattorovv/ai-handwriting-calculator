@@ -1,0 +1,22 @@
+{
+  "seed": 7,
+  "epochs": 6,
+  "temperature": 0.99,
+  "parameters": 27822,
+  "mnist_test": {
+    "n": 10000,
+    "accuracy": 0.9861,
+    "ece_uncalibrated": 0.0036,
+    "ece_calibrated": 0.0034,
+    "coverage_at_0.8": 0.9692,
+    "accuracy_at_0.8": 0.9945
+  },
+  "synthetic_operator_test": {
+    "n": 4000,
+    "accuracy": 0.9995,
+    "ece_uncalibrated": 0.0057,
+    "ece_calibrated": 0.0055,
+    "coverage_at_0.8": 0.9975,
+    "accuracy_at_0.8": 1.0
+  }
+}
